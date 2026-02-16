@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="fr" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfolio BTS SIO SISR | Neo-Tech Interface</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        :root {
+            --neon-cyan: #00f3ff;
+            --neon-pink: #ff00ff;
+            --neon-purple: #9d00ff;
+            --dark-bg: #050508;
+            --glass: rgba(10, 10, 20, 0.7);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: var(--dark-bg);
+            color: #e0e0e0;
+            overflow-x: hidden;
+            cursor: crosshair;
+        }
+
+        .font-cyber {
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        /* Animated Background Grid */
+        .cyber-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 243, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 243, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            perspective: 1000px;
+            transform-style: preserve-3d;
+            animation: gridMove 20s linear infinite;
+            pointer-events: none;
+            z-index: -2;
+        }
+
+        @keyframes gridMove {
+            0% { transform: translateY(0) rotateX(60deg); }
+            100% { transform: translateY(50px) rotateX(60deg); }
+        }
+
+        /* Glitch Effect */
+        .glitch {
+            position: relative;
+            animation: glitch-skew 1s infinite;
+        }
+
+        .glitch::before,
+        .glitch::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .glitch::before {
+            left: 2px;
+            text-shadow: -2px 0 #ff00ff;
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim 5s infinite linear alternate-reverse;
+        }
+
+        .glitch::after {
+            left: -2px;
+            text-shadow: -2px 0 #00f3ff;
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim2 5s infinite linear alternate-reverse;
+        }
+
+        @keyframes glitch-anim {
+            0% { clip: rect(30px, 9999px, 10px, 0); }
+            20% { clip: rect(80px, 9999px, 90px, 0); }
+            40% { clip: rect(10px, 9999px, 50px, 0); }
+            60% { clip: rect(60px, 9999px, 20px, 0); }
+            80% { clip: rect(40px, 9999px, 70px, 0); }
+            100% { clip: rect(90px, 9999px, 30px, 0); }
+        }
+
+        @keyframes glitch-anim2 {
+            0% { clip: rect(60px, 9999px, 30px, 0); }
+            20% { clip: rect(20px, 9999px, 80px, 0); }
+            40% { clip: rect(90px, 9999px, 10px, 0); }
+            60% { clip: rect(10px, 9999px, 60px, 0); }
+            80% { clip: rect(70px, 9999px, 40px, 0); }
+            100% { clip: rect(30px, 9999px, 90px, 0); }
+        }
+
+        /* Neon Borders */
+        .neon-border {
+            position: relative;
+            background: var(--glass);
+            border: 1px solid rgba(0, 243, 255, 0.3);
+            box-shadow: 
+                0 0 20px rgba(0, 243, 255, 0.1),
+                inset 0 0 20px rgba(0, 243, 255, 0.05);
+            backdrop-filter: blur(10px);
+            overflow: hidden;
+        }
+
+        .neon-border::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, var(--neon-cyan), var(--neon-pink), var(--neon-purple), var(--neon-cyan));
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.3s;
+            filter: blur(10px);
+        }
+
+        .neon-border:hover::before {
+            opacity: 0.5;
+        }
+
+        /* Scanline Effect */
+        .scanlines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                to bottom,
+                rgba(255,255,255,0),
+                rgba(255,255,255,0) 50%,
+                rgba(0,0,0,0.1) 50%,
+                rgba(0,0,0,0.1)
+            );
+            background-size: 100% 4px;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.3;
+        }
+
+        /* Holographic Card */
+        .holo-card {
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+        }
+
+        .holo-card:hover {
+            transform: rotateY(10deg) rotateX(5deg) translateZ(20px);
+        }
+
+        /* Terminal Effect */
+        .terminal {
+            background: rgba(0, 20, 0, 0.9);
+            border: 1px solid #00ff00;
+            box-shadow: 0 0 10px rgba(0, 255, 0, 0.3);
+            font-family: 'Courier New', monospace;
+        }
+
+        .typing::after {
+            content: '|';
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #050508;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--neon-cyan);
+            border-radius: 4px;
+        }
+
+        /* Particle Canvas */
+        #particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: -1;
+        }
+
+        /* Navigation Active State */
+        .nav-active {
+            color: var(--neon-cyan);
+            text-shadow: 0 0 10px var(--neon-cyan);
+        }
+
+        .nav-active::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--neon-cyan);
+            box-shadow: 0 0 10px var(--neon-cyan);
+        }
+
+        /* Loading Animation */
+        .loader {
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--neon-cyan), transparent);
+            animation: loading 2s infinite;
+        }
+
+        @keyframes loading {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        /* Status Indicators */
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+        }
+
+        .status-online { background: #00ff00; box-shadow: 0 0 10px #00ff00; }
+        .status-busy { background: #ffaa00; box-shadow: 0 0 10px #ffaa00; }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Hexagon Pattern */
+        .hex-bg {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='49' viewBox='0 0 28 49'%3E%3Cg fill-rule='evenodd'%3E%3Cg id='hexagons' fill='%2300f3ff' fill-opacity='0.05' fill-rule='nonzero'%3E%3Cpath d='M13.99 9.25l13 7.5v15l-13 7.5L1 31.75v-15l12.99-7.5zM3 17.9v12.7l10.99 6.34 11-6.35V17.9l-11-6.34L3 17.9zM0 15l12.98-7.5V0h-2v6.35L0 12.69v2.3zm0 18.5L12.98 41v8h-2v-6.85L0 35.81v-2.3zM15 0v7.5L27.99 15H28v-2.31h-.01L17 6.35V0h-2zm0 49v-8l12.99-7.5H28v2.31h-.01L17 42.15V49h-2z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+
+        /* Section Reveal */
+        .reveal {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.8s ease-out;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Background Effects -->
+    <div class="cyber-grid"></div>
+    <canvas id="particles"></canvas>
+    <div class="scanlines"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 bg-black/80 backdrop-blur-md border-b border-cyan-500/30">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-2">
+                    <div class="w-3 h-3 bg-cyan-400 rounded-full animate-pulse"></div>
+                    <span class="font-cyber text-xl font-bold text-cyan-400 tracking-widest">SISR<span class="text-pink-500">.SYS</span></span>
+                </div>
+                
+                <div class="hidden md:flex space-x-8">
+                    <a href="#accueil" class="nav-link relative text-gray-300 hover:text-cyan-400 transition-colors font-cyber text-sm tracking-wider uppercase" data-section="accueil">
+                        <span class="status-dot status-online"></span>Accueil
+                    </a>
+                    <a href="#profil" class="nav-link relative text-gray-300 hover:text-cyan-400 transition-colors font-cyber text-sm tracking-wider uppercase" data-section="profil">
+                        Profil
+                    </a>
+                    <a href="#stages" class="nav-link relative text-gray-300 hover:text-cyan-400 transition-colors font-cyber text-sm tracking-wider uppercase" data-section="stages">
+                        Stages
+                    </a>
+                    <a href="#glpi" class="nav-link relative text-gray-300 hover:text-cyan-400 transition-colors font-cyber text-sm tracking-wider uppercase" data-section="glpi">
+                        Projet GLPI
+                    </a>
+                    <a href="#veille" class="nav-link relative text-gray-300 hover:text-cyan-400 transition-colors font-cyber text-sm tracking-wider uppercase" data-section="veille">
+                        Veille Tech
+                    </a>
+                    <a href="#tp" class="nav-link relative text-gray-300 hover:text-cyan-400 transition-colors font-cyber text-sm tracking-wider uppercase" data-section="tp">
+                        TP
+                    </a>
+                </div>
+
+                <div class="md:hidden">
+                    <button id="mobile-menu-btn" class="text-cyan-400 hover:text-pink-500 transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-black/95 border-t border-cyan-500/30">
+            <div class="px-6 py-4 space-y-4">
+                <a href="#accueil" class="block text-cyan-400 font-cyber">Accueil</a>
+                <a href="#profil" class="block text-gray-300 hover:text-cyan-400 font-cyber">Profil</a>
+                <a href="#stages" class="block text-gray-300 hover:text-cyan-400 font-cyber">Stages</a>
+                <a href="#glpi" class="block text-gray-300 hover:text-cyan-400 font-cyber">Projet GLPI</a>
+                <a href="#veille" class="block text-gray-300 hover:text-cyan-400 font-cyber">Veille Tech</a>
+                <a href="#tp" class="block text-gray-300 hover:text-cyan-400 font-cyber">TP</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="accueil" class="min-h-screen flex items-center justify-center relative overflow-hidden pt-20">
+        <div class="container mx-auto px-6 text-center relative z-10">
+            <div class="mb-4 inline-block px-4 py-1 border border-cyan-500/50 rounded-full bg-cyan-500/10 backdrop-blur-sm">
+                <span class="text-cyan-400 text-sm font-cyber tracking-widest">BTS SIO OPTION SISR - 2ÈME ANNÉE</span>
+            </div>
+            
+            <h1 class="text-6xl md:text-8xl font-cyber font-black mb-6 glitch" data-text="PORTFOLIO">
+                <span class="bg-clip-text text-transparent bg-gradient-to-r from-cyan-400 via-purple-500 to-pink-500">
+                    PORTFOLIO
+                </span>
+            </h1>
+            
+            <div class="terminal max-w-2xl mx-auto p-6 rounded-lg mb-8 text-left">
+                <div class="flex items-center mb-4 border-b border-green-500/30 pb-2">
+                    <div class="w-3 h-3 rounded-full bg-red-500 mr-2"></div>
+                    <div class="w-3 h-3 rounded-full bg-yellow-500 mr-2"></div>
+                    <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                    <span class="ml-4 text-green-500 text-xs">root@portfolio:~</span>
+                </div>
+                <p class="text-green-400 text-sm md:text-base typing" id="typewriter"></p>
+            </div>
+
+            <div class="flex flex-col md:flex-row gap-4 justify-center items-center">
+                <a href="#stages" class="group relative px-8 py-4 bg-cyan-500/10 border border-cyan-500 text-cyan-400 font-cyber tracking-wider overflow-hidden transition-all hover:bg-cyan-500 hover:text-black">
+                    <span class="relative z-10">RAPPORTS DE STAGE</span>
+                    <div class="absolute inset-0 bg-cyan-400 transform -translate-x-full group-hover:translate-x-0 transition-transform duration-300"></div>
+                </a>
+                <a href="#glpi" class="group relative px-8 py-4 bg-pink-500/10 border border-pink-500 text-pink-400 font-cyber tracking-wider overflow-hidden transition-all hover:bg-pink-500 hover:text-black">
+                    <span class="relative z-10">PROJET GLPI</span>
+                    <div class="absolute inset-0 bg-pink-500 transform -translate-x-full group-hover:translate-x-0 transition-transform duration-300"></div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Floating Elements -->
+        <div class="absolute top-1/4 left-10 w-20 h-20 border border-cyan-500/30 rounded-full animate-pulse"></div>
+        <div class="absolute bottom-1/4 right-10 w-32 h-32 border border-pink-500/30 rotate-45 animate-pulse delay-75"></div>
+    </section>
+
+    <!-- Profile Section -->
+    <section id="profil" class="py-20 relative hex-bg reveal">
+        <div class="container mx-auto px-6">
+            <div class="flex flex-col md:flex-row items-center gap-12">
+                <div class="md:w-1/3">
+                    <div class="relative w-64 h-64 mx-auto">
+                        <div class="absolute inset-0 bg-gradient-to-r from-cyan-500 to-pink-500 rounded-full blur-xl opacity-50 animate-pulse"></div>
+                        <div class="relative w-full h-full rounded-full overflow-hidden border-2 border-cyan-500/50 neon-border">
+                            <div class="w-full h-full bg-gradient-to-br from-gray-800 to-black flex items-center justify-center">
+                                <svg class="w-32 h-32 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="md:w-2/3">
+                    <h2 class="text-4xl font-cyber font-bold mb-6 text-white">
+                        <span class="text-cyan-400">></span> PROFIL_SYS
+                    </h2>
+                    <div class="space-y-4 text-gray-300">
+                        <p class="text-lg leading-relaxed">
+                            Étudiant en BTS SIO option SISR (Solutions d'Infrastructure, Systèmes et Réseaux), 
+                            passionné par l'administration système et réseau. Spécialisé dans la gestion de parc informatique, 
+                            la virtualisation et la cybersécurité.
+                        </p>
+                        
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8">
+                            <div class="neon-border p-4 text-center rounded hover:scale-105 transition-transform">
+                                <div class="text-2xl font-cyber text-cyan-400 mb-1">2</div>
+                                <div class="text-xs text-gray-400 uppercase tracking-wider">Années BTS</div>
+                            </div>
+                            <div class="neon-border p-4 text-center rounded hover:scale-105 transition-transform">
+                                <div class="text-2xl font-cyber text-pink-400 mb-1">2</div>
+                                <div class="text-xs text-gray-400 uppercase tracking-wider">Stages</div>
+                            </div>
+                            <div class="neon-border p-4 text-center rounded hover:scale-105 transition-transform">
+                                <div class="text-2xl font-cyber text-purple-400 mb-1">10+</div>
+                                <div class="text-xs text-gray-400 uppercase tracking-wider">TP Réalisés</div>
+                            </div>
+                            <div class="neon-border p-4 text-center rounded hover:scale-105 transition-transform">
+                                <div class="text-2xl font-cyber text-green-400 mb-1">∞</div>
+                                <div class="text-xs text-gray-400 uppercase tracking-wider">Curiosité</div>
+                            </div>
+                        </div>
+
+                        <div class="mt-8 flex flex-wrap gap-3">
+                            <span class="px-3 py-1 border border-cyan-500/50 text-cyan-400 text-sm rounded-full bg-cyan-500/10">Windows Server</span>
+                            <span class="px-3 py-1 border border-pink-500/50 text-pink-400 text-sm rounded-full bg-pink-500/10">Linux</span>
+                            <span class="px-3 py-1 border border-purple-500/50 text-purple-400 text-sm rounded-full bg-purple-500/10">Cisco</span>
+                            <span class="px-3 py-1 border border-green-500/50 text-green-400 text-sm rounded-full bg-green-500/10">GLPI</span>
+                            <span class="px-3 py-1 border border-yellow-500/50 text-yellow-400 text-sm rounded-full bg-yellow-500/10">Virtualisation</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stages Section -->
+    <section id="stages" class="py-20 relative reveal">
+        <div class="container mx-auto px-6">
+            <h2 class="text-4xl font-cyber font-bold mb-12 text-center">
+                <span class="text-pink-500">></span> RAPPORTS_DE_STAGE<span class="animate-pulse">_</span>
+            </h2>
+
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- Stage 1 -->
+                <div class="neon-border rounded-lg p-8 holo-card group cursor-pointer" onclick="toggleStage('stage1')">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <div class="text-cyan-400 text-sm font-cyber mb-2">STAGE_01 // 2024</div>
+                            <h3 class="text-2xl font-bold text-white group-hover:text-cyan-400 transition-colors">Première Année</h3>
+                        </div>
+                        <div class="w-12 h-12 rounded-full bg-cyan-500/20 flex items-center justify-center border border-cyan-500/50">
+                            <svg class="w-6 h-6 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    <p class="text-gray-400 mb-4">Maintenance informatique, support utilisateur, gestion de parc</p>
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs text-cyan-400 font-cyber">6 SEMAINES</span>
+                        <svg class="w-5 h-5 text-gray-500 transform group-hover:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </div>
+                    
+                    <div id="stage1" class="hidden mt-6 pt-6 border-t border-cyan-500/30">
+                        <div class="space-y-4">
+                            <div class="bg-black/50 p-4 rounded border-l-2 border-cyan-500">
+                                <h4 class="text-cyan-400 font-cyber mb-2">MISSIONS</h4>
+                                <ul class="space-y-2 text-sm text-gray-300">
+                                    <li class="flex items-center"><span class="text-cyan-500 mr-2">›</span> Déploiement d'images système</li>
+                                    <li class="flex items-center"><span class="text-cyan-500 mr-2">›</span> Configuration switch réseau</li>
+                                    <li class="flex items-center"><span class="text-cyan-500 mr-2">›</span> Support utilisateur Niveau 1 & 2</li>
+                                </ul>
+                            </div>
+                            <button class="w-full py-2 border border-cyan-500 text-cyan-400 hover:bg-cyan-500 hover:text-black transition-all font-cyber text-sm">
+                                TÉLÉCHARGER RAPPORT PDF
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stage 2 -->
+                <div class="neon-border rounded-lg p-8 holo-card group cursor-pointer" onclick="toggleStage('stage2')">
+                    <div class="flex justify-between items-start mb-4">
+                        <div>
+                            <div class="text-pink-400 text-sm font-cyber mb-2">STAGE_02 // 2025</div>
+                            <h3 class="text-2xl font-bold text-white group-hover:text-pink-400 transition-colors">Deuxième Année</h3>
+                        </div>
+                        <div class="w-12 h-12 rounded-full bg-pink-500/20 flex items-center justify-center border border-pink-500/50">
+                            <svg class="w-6 h-6 text-pink-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"></path>
+                            </svg>
+                        </div>
+                    </div>
+                    <p class="text-gray-400 mb-4">Administration système, supervision réseau, sécurité informatique</p>
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs text-pink-400 font-cyber">6 SEMAINES</span>
+                        <svg class="w-5 h-5 text-gray-500 transform group-hover:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </div>
+
+                    <div id="stage2" class="hidden mt-6 pt-6 border-t border-pink-500/30">
+                        <div class="space-y-4">
+                            <div class="bg-black/50 p-4 rounded border-l-2 border-pink-500">
+                                <h4 class="text-pink-400 font-cyber mb-2">MISSIONS AVANCÉES</h4>
+                                <ul class="space-y-2 text-sm text-gray-300">
+                                    <li class="flex items-center"><span class="text-pink-500 mr-2">›</span> Mise en place GLPI</li>
+                                    <li class="flex items-center"><span class="text-pink-500 mr-2">›</span> Configuration VLANs</li>
+                                    <li class="flex items-center"><span class="text-pink-500 mr-2">›</span> Sauvegardes automatisées</li>
+                                </ul>
+                            </div>
+                            <button class="w-full py-2 border border-pink-500 text-pink-400 hover:bg-pink-500 hover:text-black transition-all font-cyber text-sm">
+                                TÉLÉCHARGER RAPPORT PDF
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- GLPI Project Section -->
+    <section id="glpi" class="py-20 relative bg-black/50 hex-bg reveal">
+        <div class="container mx-auto px-6">
+            <h2 class="text-4xl font-cyber font-bold mb-12 text-center">
+                <span class="text-purple-500">></span> PROJET_GLPI<span class="animate-pulse">_</span>
+            </h2>
+
+            <div class="max-w-4xl mx-auto">
+                <div class="neon-border rounded-lg p-8 mb-8">
+                    <div class="flex flex-col md:flex-row gap-8">
+                        <div class="md:w-1/2">
+                            <div class="relative h-64 rounded-lg overflow-hidden border border-purple-500/30 bg-gradient-to-br from-purple-900/20 to-black">
+                                <div class="absolute inset-0 flex items-center justify-center">
+                                    <div class="text-center">
+                                        <div class="text-6xl font-cyber font-bold text-purple-400 mb-2">GLPI</div>
+                                        <div class="text-sm text-gray-400">GESTION DE PARC</div>
+                                    </div>
+                                </div>
+                                <div class="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-purple-500 to-pink-500 loader"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="md:w-1/2 space-y-4">
+                            <h3 class="text-2xl font-cyber text-white">Gestionnaire de Parc Informatique</h3>
+                            <p class="text-gray-400 text-sm leading-relaxed">
+                                Mise en place complète d'une solution GLPI (Gestionnaire Libre de Parc Informatique) 
+                                avec intégration FusionInventory pour le scan automatique du réseau.
+                            </p>
+                            
+                            <div class="space-y-2">
+                                <div class="flex justify-between text-xs">
+                                    <span class="text-gray-400">Installation & Config</span>
+                                    <span class="text-purple-400">100%</span>
+                                </div>
+                                <div class="w-full bg-gray-800 rounded-full h-2">
+                                    <div class="bg-gradient-to-r from-purple-500 to-pink-500 h-2 rounded-full" style="width: 100%"></div>
+                                </div>
+                                
+                                <div class="flex justify-between text-xs">
+                                    <span class="text-gray-400">Inventaire Automatisé</span>
+                                    <span class="text-purple-400">95%</span>
+                                </div>
+                                <div class="w-full bg-gray-800 rounded-full h-2">
+                                    <div class="bg-gradient-to-r from-purple-500 to-pink-500 h-2 rounded-full" style="width: 95%"></div>
+                                </div>
+                                
+                                <div class="flex justify-between text-xs">
+                                    <span class="text-gray-400">Gestion des Tickets</span>
+                                    <span class="text-purple-400">90%</span>
+                                </div>
+                                <div class="w-full bg-gray-800 rounded-full h-2">
+                                    <div class="bg-gradient-to-r from-purple-500 to-pink-500 h-2 rounded-full" style="width: 90%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-6">
+                    <div class="neon-border p-6 rounded-lg text-center group hover:border-purple-500 transition-colors">
+                        <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-purple-500/20 flex items-center justify-center border border-purple-500/50 group-hover:scale-110 transition-transform">
+                            <svg class="w-8 h-8 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"></path>
+                            </svg>
+                        </div>
+                        <h4 class="text-white font-cyber mb-2">Inventaire</h4>
+                        <p class="text-gray-400 text-sm">Scan automatique des postes, imprimantes et équipements réseau</p>
+                    </div>
+
+                    <div class="neon-border p-6 rounded-lg text-center group hover:border-purple-500 transition-colors">
+                        <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-purple-500/20 flex items-center justify-center border border-purple-500/50 group-hover:scale-110 transition-transform">
+                            <svg class="w-8 h-8 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                            </svg>
+                        </div>
+                        <h4 class="text-white font-cyber mb-2">Helpdesk</h4>
+                        <p class="text-gray-400 text-sm">Gestion des incidents et demandes avec workflow personnalisé</p>
+                    </div>
+
+                    <div class="neon-border p-6 rounded-lg text-center group hover:border-purple-500 transition-colors">
+                        <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-purple-500/20 flex items-center justify-center border border-purple-500/50 group-hover:scale-110 transition-transform">
+                            <svg class="w-8 h-8 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
+                        </div>
+                        <h4 class="text-white font-cyber mb-2">Rapports</h4>
+                        <p class="text-gray-400 text-sm">Génération de statistiques et rapports d'activité automatisés</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Veille Technologique Section -->
+    <section id="veille" class="py-20 relative reveal">
+        <div class="container mx-auto px-6">
+            <h2 class="text-4xl font-cyber font-bold mb-12 text-center">
+                <span class="text-green-400">></span> VEILLE_TECHNOLOGIQUE<span class="animate-pulse">_</span>
+            </h2>
+
+            <div class="max-w-5xl mx-auto">
+                <!-- Topic Selection -->
+                <div class="flex flex-wrap justify-center gap-4 mb-12">
+                    <button onclick="switchVeille('cyber')" class="veille-btn active px-6 py-3 border border-green-500/50 rounded-full text-green-400 font-cyber text-sm hover:bg-green-500/20 transition-all" data-topic="cyber">
+                        CYBERSÉCURITÉ
+                    </button>
+                    <button onclick="switchVeille('cloud')" class="veille-btn px-6 py-3 border border-gray-700 rounded-full text-gray-400 font-cyber text-sm hover:border-cyan-500 hover:text-cyan-400 transition-all" data-topic="cloud">
+                        CLOUD
+                    </button>
+                    <button onclick="switchVeille('ia')" class="veille-btn px-6 py-3 border border-gray-700 rounded-full text-gray-400 font-cyber text-sm hover:border-pink-500 hover:text-pink-400 transition-all" data-topic="ia">
+                        IA & AUTOMATION
+                    </button>
+                </div>
+
+                <!-- Content Display -->
+                <div id="veille-content" class="neon-border rounded-lg p-8 min-h-[400px]">
+                    <!-- Dynamic content loaded here -->
+                    <div class="space-y-6" id="cyber-content">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-2xl font-cyber text-green-400">Zero Trust Architecture</h3>
+                            <span class="px-3 py-1 bg-green-500/20 text-green-400 text-xs rounded-full border border-green-500/50">TENDANCE 2025</span>
+                        </div>
+                        
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div class="space-y-4">
+                                <p class="text-gray-300 leading-relaxed">
+                                    La sécurité Zero Trust ("Ne jamais faire confiance, toujours vérifier") 
+                                    devient le standard pour les entreprises. Plus question de faire confiance 
+                                    aux utilisateurs ou appareils basés sur leur localisation réseau.
+                                </p>
+                                <ul class="space-y-2 text-sm text-gray-400">
+                                    <li class="flex items-start">
+                                        <span class="text-green-500 mr-2 mt-1">›</span>
+                                        <span>Authentification multi-facteur obligatoire</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-green-500 mr-2 mt-1">›</span>
+                                        <span>Micro-segmentation du réseau</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <span class="text-green-500 mr-2 mt-1">›</span>
+                                        <span>Contrôle d'accès basé sur le contexte</span>
+                                    </li>
+                                </ul>
+                            </div>
+                            
+                            <div class="bg-black/50 p-4 rounded border border-green-500/30">
+                                <div class="flex items-center justify-between mb-4">
+                                    <span class="text-xs text-gray-500 font-cyber">SOURCES</span>
+                                    <span class="status-dot status-online"></span>
+                                </div>
+                                <div class="space-y-3">
+                                    <a href="#" class="block p-3 bg-gray-900/50 rounded hover:bg-green-500/10 transition-colors border-l-2 border-green-500">
+                                        <div class="text-green-400 text-sm font-bold">ANSSI</div>
+                                        <div class="text-xs text-gray-500">Guide Zero Trust Enterprise</div>
+                                    </a>
+                                    <a href="#" class="block p-3 bg-gray-900/50 rounded hover:bg-green-500/10 transition-colors border-l-2 border-green-500">
+                                        <div class="text-green-400 text-sm font-bold">Microsoft Security</div>
+                                        <div class="text-xs text-gray-500">Zero Trust Implementation</div>
+                                    </a>
+                                    <a href="#" class="block p-3 bg-gray-900/50 rounded hover:bg-green-500/10 transition-colors border-l-2 border-green-500">
+                                        <div class="text-green-400 text-sm font-bold">Cisco</div>
+                                        <div class="text-xs text-gray-500">Zero Trust Network Access</div>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-6 pt-6 border-t border-green-500/30">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs text-gray-500">Dernière mise à jour: 16/02/2025</span>
+                                <button class="px-4 py-2 border border-green-500 text-green-400 text-sm hover:bg-green-500 hover:text-black transition-all font-cyber">
+                                    VOIR L'ARTICLE COMPLET
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TP Section -->
+    <section id="tp" class="py-20 relative bg-black/50 hex-bg reveal">
+        <div class="container mx-auto px-6">
+            <h2 class="text-4xl font-cyber font-bold mb-12 text-center">
+                <span class="text-yellow-400">></span> TRAVAUX_PRATIQUES<span class="animate-pulse">_</span>
+            </h2>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- TP Card Template -->
+                <div class="neon-border rounded-lg overflow-hidden group hover:scale-105 transition-transform duration-300">
+                    <div class="h-32 bg-gradient-to-br from-yellow-900/30 to-black relative overflow-hidden">
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <span class="text-4xl font-cyber text-yellow-400/30">AD</span>
+                        </div>
+                        <div class="absolute top-2 right-2">
+                            <span class="px-2 py-1 bg-yellow-500/20 text-yellow-400 text-xs rounded border border-yellow-500/50">SISR</span>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-lg font-cyber text-white mb-2">Active Directory</h3>
+                        <p class="text-gray-400 text-sm mb-4">Installation et configuration d'un domaine Windows Server avec GPO</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs text-gray-500">Durée: 4h</span>
+                            <button class="text-yellow-400 hover:text-yellow-300 text-sm font-cyber flex items-center gap-2">
+                                ACCÉDER <span class="text-lg">→</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="neon-border rounded-lg overflow-hidden group hover:scale-105 transition-transform duration-300">
+                    <div class="h-32 bg-gradient-to-br from-cyan-900/30 to-black relative overflow-hidden">
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <span class="text-4xl font-cyber text-cyan-400/30">DNS</span>
+                        </div>
+                        <div class="absolute top-2 right-2">
+                            <span class="px-2 py-1 bg-cyan-500/20 text-cyan-400 text-xs rounded border border-cyan-500/50">RÉSEAU</span>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-lg font-cyber text-white mb-2">Serveur DNS</h3>
+                        <p class="text-gray-400 text-sm mb-4">Configuration DNS primaire/secondaire et résolution de noms</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs text-gray-500">Durée: 3h</span>
+                            <button class="text-cyan-400 hover:text-cyan-300 text-sm font-cyber flex items-center gap-2">
+                                ACCÉDER <span class="text-lg">→</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="neon-border rounded-lg overflow-hidden group hover:scale-105 transition-transform duration-300">
+                    <div class="h-32 bg-gradient-to-br from-pink-900/30 to-black relative overflow-hidden">
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <span class="text-4xl font-cyber text-pink-400/30">DHCP</span>
+                        </div>
+                        <div class="absolute top-2 right-2">
+                            <span class="px-2 py-1 bg-pink-500/20 text-pink-400 text-xs rounded border border-pink-500/50">RÉSEAU</span>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-lg font-cyber text-white mb-2">Serveur DHCP</h3>
+                        <p class="text-gray-400 text-sm mb-4">Mise en place d'un serveur DHCP avec étendues et réservations</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs text-gray-500">Durée: 2h</span>
+                            <button class="text-pink-400 hover:text-pink-300 text-sm font-cyber flex items-center gap-2">
+                                ACCÉDER <span class="text-lg">→</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="neon-border rounded-lg overflow-hidden group hover:scale-105 transition-transform duration-300">
+                    <div class="h-32 bg-gradient-to-br from-purple-900/30 to-black relative overflow-hidden">
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <span class="text-4xl font-cyber text-purple-400/30">CISCO</span>
+                        </div>
+                        <div class="absolute top-2 right-2">
+                            <span class="px-2 py-1 bg-purple-500/20 text-purple-400 text-xs rounded border border-purple-500/50">CISCO</span>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-lg font-cyber text-white mb-2">Configuration Switch</h3>
+                        <p class="text-gray-400 text-sm mb-4">VLANs, trunking et routage inter-VLAN</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs text-gray-500">Durée: 5h</span>
+                            <button class="text-purple-400 hover:text-purple-300 text-sm font-cyber flex items-center gap-2">
+                                ACCÉDER <span class="text-lg">→</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="neon-border rounded-lg overflow-hidden group hover:scale-105 transition-transform duration-300">
+                    <div class="h-32 bg-gradient-to-br from-green-900/30 to-black relative overflow-hidden">
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <span class="text-4xl font-cyber text-green-400/30">LIN</span>
+                        </div>
+                        <div class="absolute top-2 right-2">
+                            <span class="px-2 py-1 bg-green-500/20 text-green-400 text-xs rounded border border-green-500/50">LINUX</span>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-lg font-cyber text-white mb-2">Administration Linux</h3>
+                        <p class="text-gray-400 text-sm mb-4">Gestion des utilisateurs, permissions et services système</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs text-gray-500">Durée: 4h</span>
+                            <button class="text-green-400 hover:text-green-300 text-sm font-cyber flex items-center gap-2">
+                                ACCÉDER <span class="text-lg">→</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="neon-border rounded-lg overflow-hidden group hover:scale-105 transition-transform duration-300">
+                    <div class="h-32 bg-gradient-to-br from-red-900/30 to-black relative overflow-hidden">
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <span class="text-4xl font-cyber text-red-400/30">SEC</span>
+                        </div>
+                        <div class="absolute top-2 right-2">
+                            <span class="px-2 py-1 bg-red-500/20 text-red-400 text-xs rounded border border-red-500/50">SECURITÉ</span>
+                        </div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="text-lg font-cyber text-white mb-2">Firewall & Sécurité</h3>
+                        <p class="text-gray-400 text-sm mb-4">Configuration pare-feu et règles de sécurité réseau</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs text-gray-500">Durée: 3h</span>
+                            <button class="text-red-400 hover:text-red-300 text-sm font-cyber flex items-center gap-2">
+                                ACCÉDER <span class="text-lg">→</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-12 text-center">
+                <button class="px-8 py-4 border border-yellow-500 text-yellow-400 font-cyber tracking-wider hover:bg-yellow-500 hover:text-black transition-all">
+                    VOIR TOUS LES TP (12)
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-12 border-t border-gray-800 bg-black">
+        <div class="container mx-auto px-6">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-4 md:mb-0">
+                    <span class="font-cyber text-2xl font-bold text-cyan-400">SISR<span class="text-pink-500">.SYS</span></span>
+                    <p class="text-gray-500 text-sm mt-2">Portfolio BTS SIO SISR - 2024/2025</p>
+                </div>
+                
+                <div class="flex space-x-6">
+                    <a href="#" class="text-gray-400 hover:text-cyan-400 transition-colors">
+                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
+                    </a>
+                    <a href="#" class="text-gray-400 hover:text-cyan-400 transition-colors">
+                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg>
+                    </a>
+                    <a href="#" class="text-gray-400 hover:text-cyan-400 transition-colors">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                    </a>
+                </div>
+            </div>
+            
+            <div class="mt-8 pt-8 border-t border-gray-800 text-center text-gray-600 text-xs font-cyber">
+                <p>SYSTEM_STATUS: <span class="text-green-400">OPERATIONAL</span> | UPTIME: 99.9% | LAST_UPDATE: 2025-02-16</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Typewriter Effect
+        const text = "Initialisation du portfolio BTS SIO SISR... \nChargement des modules: STAGE_01, STAGE_02, GLPI_PROJECT... \nConnexion établie. Bienvenue dans l'interface.";
+        let index = 0;
+        const typewriter = document.getElementById('typewriter');
+
+        function typeWriter() {
+            if (index < text.length) {
+                if (text.charAt(index) === '\n') {
+                    typewriter.innerHTML += '<br>';
+                } else {
+                    typewriter.innerHTML += text.charAt(index);
+                }
+                index++;
+                setTimeout(typeWriter, 50);
+            }
+        }
+        
+        setTimeout(typeWriter, 1000);
+
+        // Particle System
+        const canvas = document.getElementById('particles');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const particles = [];
+        const particleCount = 100;
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.vx = (Math.random() - 0.5) * 0.5;
+                this.vy = (Math.random() - 0.5) * 0.5;
+                this.size = Math.random() * 2;
+                this.color = Math.random() > 0.5 ? '#00f3ff' : '#ff00ff';
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+
+                if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+                if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+            }
+
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.globalAlpha = 0.5;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        for (let i = 0; i < particleCount; i++) {
+            particles.push(new Particle());
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            particles.forEach(particle => {
+                particle.update();
+                particle.draw();
+            });
+
+            particles.forEach((a, index) => {
+                particles.slice(index + 1).forEach(b => {
+                    const dx = a.x - b.x;
+                    const dy = a.y - b.y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+
+                    if (distance < 100) {
+                        ctx.beginPath();
+                        ctx.strokeStyle = '#00f3ff';
+                        ctx.globalAlpha = 0.1 * (1 - distance / 100);
+                        ctx.lineWidth = 1;
+                        ctx.moveTo(a.x, a.y);
+                        ctx.lineTo(b.x, b.y);
+                        ctx.stroke();
+                    }
+                });
+            });
+
+            requestAnimationFrame(animateParticles);
+        }
+
+        animateParticles();
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        // Stage Toggle
+        function toggleStage(id) {
+            const element = document.getElementById(id);
+            element.classList.toggle('hidden');
+        }
+
+        // Veille Technologique Switch
+        function switchVeille(topic) {
+            // Update buttons
+            document.querySelectorAll('.veille-btn').forEach(btn => {
+                btn.classList.remove('active', 'border-green-500/50', 'text-green-400', 'bg-green-500/20');
+                btn.classList.add('border-gray-700', 'text-gray-400');
+                
+                if (btn.dataset.topic === topic) {
+                    btn.classList.remove('border-gray-700', 'text-gray-400');
+                    btn.classList.add('active');
+                    
+                    if (topic === 'cyber') {
+                        btn.classList.add('border-green-500/50', 'text-green-400', 'bg-green-500/20');
+                    } else if (topic === 'cloud') {
+                        btn.classList.add('border-cyan-500/50', 'text-cyan-400', 'bg-cyan-500/20');
+                    } else if (topic === 'ia') {
+                        btn.classList.add('border-pink-500/50', 'text-pink-400', 'bg-pink-500/20');
+                    }
+                }
+            });
+
+            // Update content (simplified for demo)
+            const content = document.getElementById('veille-content');
+            let html = '';
+            
+            if (topic === 'cyber') {
+                html = document.getElementById('cyber-content').innerHTML;
+            } else if (topic === 'cloud') {
+                html = `
+                    <div class="space-y-6">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-2xl font-cyber text-cyan-400">Infrastructure Cloud Hybride</h3>
+                            <span class="px-3 py-1 bg-cyan-500/20 text-cyan-400 text-xs rounded-full border border-cyan-500/50">TENDANCE 2025</span>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div class="space-y-4">
+                                <p class="text-gray-300 leading-relaxed">
+                                    L'adoption du multi-cloud et de l'hybride s'accélère. Les entreprises 
+                                    cherchent à optimiser leurs coûts tout en maintenant la souveraineté 
+                                    de certaines données on-premise.
+                                </p>
+                            </div>
+                            <div class="bg-black/50 p-4 rounded border border-cyan-500/30">
+                                <div class="text-cyan-400 font-cyber mb-2">OUTILS SURVEILLÉS</div>
+                                <ul class="space-y-2 text-sm text-gray-400">
+                                    <li>• Terraform & Ansible</li>
+                                    <li>• Kubernetes & Docker</li>
+                                    <li>• AWS/Azure/GCP</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else if (topic === 'ia') {
+                html = `
+                    <div class="space-y-6">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-2xl font-cyber text-pink-400">AIOps & Automatisation</h3>
+                            <span class="px-3 py-1 bg-pink-500/20 text-pink-400 text-xs rounded-full border border-pink-500/50">ÉMERGENT</span>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div class="space-y-4">
+                                <p class="text-gray-300 leading-relaxed">
+                                    L'intelligence artificielle révolutionne l'administration système 
+                                    avec la prédiction des pannes et l'automatisation intelligente 
+                                    des tâches répétitives.
+                                </p>
+                            </div>
+                            <div class="bg-black/50 p-4 rounded border border-pink-500/30">
+                                <div class="text-pink-400 font-cyber mb-2">TECHNOLOGIES</div>
+                                <ul class="space-y-2 text-sm text-gray-400">
+                                    <li>• ChatOps & LLM</li>
+                                    <li>• Auto-remediation</li>
+                                    <li>• Predictive analytics</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            content.innerHTML = html;
+        }
+
+        // Scroll Reveal
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: "0px 0px -50px 0px"
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        // Navigation Active State
+        const sections = document.querySelectorAll('section');
+        const navLinks = document.querySelectorAll('.nav-link');
+
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                if (scrollY >= (sectionTop - 200)) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('nav-active');
+                if (link.getAttribute('href').slice(1) === current) {
+                    link.classList.add('nav-active');
+                }
+            });
+        });
+
+        // Mobile Menu
+        const mobileBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+
+        mobileBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // Smooth Scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                    mobileMenu.classList.add('hidden');
+                }
+            });
+        });
+
+        // Mouse Trail Effect
+        document.addEventListener('mousemove', (e) => {
+            const cursor = document.querySelector('.cursor');
+            if (!cursor) {
+                const newCursor = document.createElement('div');
+                newCursor.className = 'cursor fixed w-4 h-4 border border-cyan-400 rounded-full pointer-events-none z-50 transition-transform duration-100';
+                document.body.appendChild(newCursor);
+            }
+            
+            const cursorElement = document.querySelector('.cursor');
+            cursorElement.style.left = e.clientX - 8 + 'px';
+            cursorElement.style.top = e.clientY - 8 + 'px';
+        });
+    </script>
+</body>
+</html>
